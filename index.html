@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>HC/PG SA Daily Report</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#005bac">
+
+  <link rel="manifest" href="manifest.json">
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 15px;
+    }
+
+    h2 {
+      color: #005bac;
+    }
+
+    input, select, button {
+      margin: 5px 0;
+      padding: 10px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #ffc107;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin-top: 20px;
+      width: 100%;
+    }
+
+    th, td {
+      border: 1px solid black;
+      padding: 6px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+      padding: 5px;
+      font-size: 11px;
+    }
+
+    .nonapps-buttons {
+      display: flex;
+      gap: 10px;
+      margin: 5px 0;
+    }
+
+    .nonapps-buttons button {
+      flex: 1;
+      background: #ddd;
+    }
+
+    .nonapps-buttons button.selected {
+      background: #28a745;
+      color: white;
+    }
+
+    .nonapps-label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      #captureArea {
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 650px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>📊 HC/PG SA Daily Report</h2>
+
+<input type="date" id="date">
+
+<select id="store"></select>
+
+<input type="number" id="total" placeholder="Total Apps" min="0">
+
+<input type="number" id="signed" placeholder="Signed" min="0">
+
+<input type="number" id="rejected" placeholder="Rejected" min="0">
+
+<input type="number" id="cancelled" placeholder="Cancelled" min="0">
+
+<label class="nonapps-label">Non Apps:</label>
+
+<div class="nonapps-buttons">
+
+  <button
+    type="button"
+    id="yesBtn"
+    onclick="selectNonApps('Yes')">
+    YES
+  </button>
+
+  <button
+    type="button"
+    id="noBtn"
+    onclick="selectNonApps('No')">
+    NO
+  </button>
+
+</div>
+
+<button onclick="addEntry()">
+  ➕ Add Entry
+</button>
+
+<button onclick="saveAsPNG()">
+  🖼️ Save PNG
+</button>
+
+<div id="captureArea">
+
+  <h3>HC/PG SA Daily Report</h3>
+
+  <table id="report">
+
+    <tr>
+      <th>Date</th>
+      <th>Store</th>
+      <th>Total</th>
+      <th>Signed</th>
+      <th>Rejected</th>
+      <th>Cancelled</th>
+      <th>Non Apps</th>
+      <th>Action</th>
+    </tr>
+
+  </table>
+
+</div>
+
+<script>
+
+// DOM ELEMENTS
+
+const store = document.getElementById("store");
+const total = document.getElementById("total");
+const report = document.getElementById("report");
+const date = document.getElementById("date");
+
+const signed = document.getElementById("signed");
+const rejected = document.getElementById("rejected");
+const cancelled = document.getElementById("cancelled");
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+
+const captureArea = document.getElementById("captureArea");
+
+let nonAppsValue = "";
+
+// DEFAULT DATE
+
+date.valueAsDate = new Date();
+
+// STORE LIST - ALPHABETICAL ORDER
+
+const stores = [
+  {name:"Anabu"},
+  {name:"Bacoor"},
+  {name:"Biñan"},
+  {name:"Biñan Bayan"},
+  {name:"Brookside"},
+  {name:"Bucandala"},
+  {name:"Buhay na tubig 1"},
+  {name:"Buhay na tubig 2"},
+  {name:"Crossing East"},
+  {name:"Dasmariñas"},
+  {name:"DiviManggahan"},
+  {name:"Gentri Jr"},
+  {name:"Gma 1"},
+  {name:"Gma 2"},
+  {name:"Indang"},
+  {name:"Kawit"},
+  {name:"Mendez"},
+  {name:"Molino Road"},
+  {name:"Molino Town center"},
+  {name:"Noveleta"},
+  {name:"Pacita"},
+  {name:"Paliparan"},
+  {name:"San Pedro"},
+  {name:"Tagaytay"},
+  {name:"Tagaytay Reliever"},
+  {name:"Tanza Paradahan"}
+];
+
+// LOAD STORES
+
+stores.forEach(s => {
+
+  let opt = document.createElement("option");
+
+  opt.value = s.name;
+  opt.text = s.name;
+
+  store.add(opt);
+
+});
+
+// NON APPS YES / NO BUTTONS
+
+function selectNonApps(value) {
+
+  nonAppsValue = value;
+
+  yesBtn.classList.toggle(
+    "selected",
+    value === "Yes"
+  );
+
+  noBtn.classList.toggle(
+    "selected",
+    value === "No"
+  );
+
+}
+
+// CHECK DUPLICATE STORE AND DATE
+
+function rowExists(storeName, selectedDate) {
+
+  for (let i = 1; i < report.rows.length; i++) {
+
+    let cells = report.rows[i].cells;
+
+    if (
+      cells[0].innerText === selectedDate &&
+      cells[1].innerText === storeName
+    ) {
+      return true;
+    }
+
+  }
+
+  return false;
+
+}
+
+// CREATE TABLE ROW
+
+function createRow(data) {
+
+  let row = report.insertRow();
+
+  data.forEach(value => {
+
+    row.insertCell().innerText = value;
+
+  });
+
+  let action = row.insertCell();
+
+  let btn = document.createElement("button");
+
+  btn.innerText = "Delete";
+  btn.className = "delete-btn";
+
+  btn.onclick = () => {
+
+    row.remove();
+
+    saveLocal();
+
+  };
+
+  action.appendChild(btn);
+
+}
+
+// ADD ENTRY
+
+function addEntry() {
+
+  if (!date.value || !store.value) {
+
+    alert("Please select a date and store.");
+
+    return;
+
+  }
+
+  if (
+    total.value === "" ||
+    Number(total.value) < 0
+  ) {
+
+    alert("Please enter a valid Total Apps.");
+
+    return;
+
+  }
+
+  if (nonAppsValue === "") {
+
+    alert("Please select YES or NO for Non Apps.");
+
+    return;
+
+  }
+
+  if (rowExists(store.value, date.value)) {
+
+    alert("This store already has an entry for this date.");
+
+    return;
+
+  }
+
+  createRow([
+
+    date.value,
+    store.value,
+    Number(total.value),
+    signed.value || 0,
+    rejected.value || 0,
+    cancelled.value || 0,
+    nonAppsValue
+
+  ]);
+
+  saveLocal();
+
+  resetForm();
+
+}
+
+// RESET FORM
+
+function resetForm() {
+
+  store.selectedIndex = 0;
+
+  total.value = "";
+  signed.value = "";
+  rejected.value = "";
+  cancelled.value = "";
+
+  nonAppsValue = "";
+
+  yesBtn.classList.remove("selected");
+  noBtn.classList.remove("selected");
+
+  date.valueAsDate = new Date();
+
+}
+
+// SAVE LOCAL STORAGE
+
+function saveLocal() {
+
+  let data = [];
+
+  for (let i = 1; i < report.rows.length; i++) {
+
+    let cells = report.rows[i].cells;
+
+    data.push(
+      [...cells]
+        .slice(0, 7)
+        .map(cell => cell.innerText)
+    );
+
+  }
+
+  localStorage.setItem(
+    "data",
+    JSON.stringify(data)
+  );
+
+}
+
+// LOAD SAVED DATA
+
+window.onload = () => {
+
+  let data = JSON.parse(
+    localStorage.getItem("data") || "[]"
+  );
+
+  data.forEach(d => {
+
+    // Convert old saved reports.
+
+    if (d.length === 8) {
+
+      d.splice(2, 1);
+
+    }
+
+    if (d.length === 7) {
+
+      createRow(d);
+
+    }
+
+  });
+
+};
+
+// SAVE PNG
+
+function saveAsPNG() {
+
+  html2canvas(captureArea, {
+    scale: 2
+  }).then(canvas => {
+
+    let a = document.createElement("a");
+
+    a.download = "HC-PG-SA-Daily-Report.png";
+
+    a.href = canvas.toDataURL("image/png");
+
+    a.click();
+
+  });
+
+}
+
+// SERVICE WORKER
+
+if ("serviceWorker" in navigator) {
+
+  navigator.serviceWorker.register("sw.js")
+    .catch(error => {
+      console.log("Service worker error:", error);
+    });
+
+}
+
+</script>
+
+</body>
+</html>
