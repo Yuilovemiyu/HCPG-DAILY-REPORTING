@@ -1,80 +1,72 @@
 
 # HC/PG SA Daily Report
 
-A simple Progressive Web Application (PWA) for recording
-daily HC/PG SA store reports.
+## Application Overview
+
+A mobile-friendly daily reporting application for HC/PG SA stores.
 
 ## Features
 
-- Select reporting date.
-- Select store from the predefined store list.
-- Record Total Apps.
-- Record Signed applications.
-- Record Rejected applications.
-- Record Cancelled applications.
-- Select Non Apps (YES/NO).
-- Prevent duplicate store entries for the same date.
-- Add and delete report entries.
-- Automatically save records using Local Storage.
-- Restore saved reports when reopening the application.
-- Export reports as PNG images.
-- Installable as a Progressive Web App.
-- Offline access through Service Worker caching.
+- 26 available store selections.
+- Daily date selection.
+- Total Apps monitoring.
+- Signed applications monitoring.
+- Rejected applications monitoring.
+- Cancelled applications monitoring.
+- Non Apps YES/NO selection.
+- Duplicate store and date prevention.
+- Add daily report entries.
+- Delete individual report entries.
+- Automatic browser Local Storage saving.
+- Automatic saved report recovery.
+- Export reports as PNG.
+- Refresh and Clear All Entries button.
+- Progressive Web App support.
 
-## Project Structure
+## How to Use
 
-HC-PG-SA-Daily-Report/
-│
-├── index.html
-├── manifest.json
-├── sw.js
-├── icon-192.png
-├── icon-512.png
-└── README.md
+1. Open the application.
+2. Select the reporting date.
+3. Choose the store.
+4. Enter the application figures.
+5. Select YES or NO under Non Apps.
+6. Press Add Entry.
+7. Press Save PNG to export your report.
 
-## Installation and Deployment
+## Clearing Reports
 
-1. Upload all project files to a web hosting service.
-2. Make sure the website uses HTTPS.
-3. Open the website using Chrome or another supported browser.
-4. Allow the Service Worker to register.
-5. Use the browser menu and select Install App
-   or Add to Home Screen.
+Press the red button:
 
-## Offline Support
+Refresh & Clear All Entries
 
-The Service Worker caches the main application files.
+A confirmation message will appear.
 
-After the first successful online visit, the application
-can reopen without an internet connection.
+- OK: Deletes all saved report entries and refreshes the page.
+- Cancel: Keeps all saved report entries.
 
-Note: The html2canvas library is loaded from jsDelivr.
-PNG export requires that the library has been cached
-or that an internet connection is available.
+WARNING:
+Deleted entries cannot be recovered through the application.
 
 ## Data Storage
 
-Report entries are saved in the browser's Local Storage.
+Report entries are stored in the browser's Local Storage.
 
-Data is stored locally on the device and is not
-automatically synchronized between devices.
+Data remains saved when the page is refreshed or reopened
+in the same browser, unless the data is cleared.
 
-Clearing browser data may delete saved reports.
+## Installation
 
-## Technologies Used
+1. Upload all application files to your web hosting.
+2. Open the application through HTTPS.
+3. Install the application on your device if supported.
 
-- HTML
-- CSS
-- JavaScript
-- Local Storage API
-- Service Worker API
-- Web App Manifest
-- html2canvas
+## Project Files
 
-## Application Name
+- index.html
+- manifest.json
+- sw.js
+- README.md
 
-HC/PG SA Daily Report
+## Version
 
-## Theme Color
-
-#005bac
+Version 2.0
